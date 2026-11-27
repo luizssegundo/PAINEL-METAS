@@ -52,9 +52,23 @@ export class XmenuApiError extends Error {
   }
 }
 
-function config() {
-  const token = process.env.XMENU_API_TOKEN?.trim().replace(/^Bearer\s+/i, "");
-  if (!token) throw new XmenuApiError("XMENU_API_TOKEN não está configurada no servidor.");
+/**
+ * XMenu issues one token per store, so `XMENU_API_TOKEN_<storeId>` wins; a shared
+ * `XMENU_API_TOKEN` covers any store without its own.
+ */
+function tokenFor(storeId: string) {
+  const perStoreKey = `XMENU_API_TOKEN_${storeId.replace(/[^A-Za-z0-9]/g, "")}`;
+  const raw = process.env[perStoreKey]?.trim() || process.env.XMENU_API_TOKEN?.trim();
+  return { perStoreKey, token: raw?.replace(/^Bearer\s+/i, "") || undefined };
+}
+
+export function hasXmenuToken(storeId: string): boolean {
+  return Boolean(tokenFor(storeId).token);
+}
+
+function config(storeId: string) {
+  const { perStoreKey, token } = tokenFor(storeId);
+  if (!token) throw new XmenuApiError(`${perStoreKey} não está configurada no servidor.`);
   const baseUrl = (process.env.XMENU_API_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
   return { token, baseUrl };
 }
@@ -104,7 +118,7 @@ async function getPage<T>(url: URL, token: string): Promise<ApiEnvelope<T>> {
  * [first, last], with items. Requests run one at a time to stay gentle with the store's POS.
  */
 export async function fetchClosedSales(storeId: string, first: Date, last: Date): Promise<XmenuClosedSale[]> {
-  const { token, baseUrl } = config();
+  const { token, baseUrl } = config(storeId);
   const sales: XmenuClosedSale[] = [];
 
   for (const window of dateWindows(first, last)) {

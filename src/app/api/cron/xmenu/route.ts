@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { hasXmenuToken } from "@/lib/xmenu/client";
 import { syncUnitMonthFromXmenu } from "@/lib/xmenu/sync";
 
 // Several units × several API pages, run one after another.
@@ -39,7 +40,8 @@ export async function GET(request: Request) {
   const results: { unit: string; month: string; ok: boolean; lines: string[] }[] = [];
   for (const unit of units ?? []) {
     const storeId = unit.xmenu_store_id?.trim();
-    if (!storeId) continue;
+    // Stores whose token isn't configured yet are skipped quietly instead of logging a daily failure.
+    if (!storeId || !hasXmenuToken(storeId)) continue;
     for (const refMonth of monthsToSync()) {
       try {
         const r = await syncUnitMonthFromXmenu({ unitId: unit.id, storeId, refMonth, actorId: null });
