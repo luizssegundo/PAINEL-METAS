@@ -4,8 +4,14 @@ import "server-only";
 // https://aws.netcontroll.com.br/XMenuDataApi/PublicApi/docs/index.html
 const DEFAULT_BASE_URL = "https://aws.netcontroll.com.br/XMenuDataApi/PublicApi";
 
-// Transactional routes reject periods longer than 15 days; 14-day windows stay safely under it.
-const MAX_WINDOW_DAYS = 14;
+// One cash date per request. Sale numbers restart every day, and on multi-day periods the API
+// attaches to each sale the items of every same-numbered sale in the period (seen Nov/2026:
+// itemsGross came out ~2× the payments). A single-day period returns each sale's own items.
+const MAX_WINDOW_DAYS = 1;
+// Days fetched in parallel per store (each takes ~5–7 s).
+const CONCURRENT_DAYS = 5;
+// On HTTP 429, wait (Retry-After, max 15 s) and try again this many times.
+const MAX_RATE_LIMIT_RETRIES = 3;
 // closed-sales caps a page at 200 records.
 const PAGE_SIZE = 200;
 // Safety net against an endless hasMore loop (200 × 200 = 40k sales per window).
@@ -28,6 +34,7 @@ export type XmenuClosedSale = {
 };
 
 export type XmenuSaleItem = {
+  productId?: number | null;
   productName?: string | null;
   groupName?: string | null;
   subgroupName?: string | null;
@@ -36,7 +43,18 @@ export type XmenuSaleItem = {
   additionsTotal?: number | null;
   attendantName?: string | null;
   operatorName?: string | null;
+  /** Combo parts (e.g. the sides of a "à moda" dish). They carry no group/subgroup — see the catalog. */
+  components?: XmenuSaleItemComponent[] | null;
 };
+
+export type XmenuSaleItemComponent = {
+  productId?: number | null;
+  productName?: string | null;
+  quantity?: number | null;
+};
+
+/** productId → group/subgroup names, from the store catalog. */
+export type XmenuCatalog = Map<number, { groupName: string | null; subgroupName: string | null }>;
 
 type ApiEnvelope<T> = {
   data?: T[] | null;
@@ -93,10 +111,16 @@ function dateWindows(first: Date, last: Date): { from: string; to: string }[] {
 }
 
 async function getPage<T>(url: URL, token: string): Promise<ApiEnvelope<T>> {
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    cache: "no-store",
-  });
+  let res: Response;
+  for (let attempt = 0; ; attempt++) {
+    res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (res.status !== 429 || attempt >= MAX_RATE_LIMIT_RETRIES) break;
+    const waitS = Math.min(Number(res.headers.get("retry-after")) || 2, 15);
+    await new Promise((r) => setTimeout(r, waitS * 1000));
+  }
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     const retryAfter = res.headers.get("retry-after");
@@ -114,14 +138,24 @@ async function getPage<T>(url: URL, token: string): Promise<ApiEnvelope<T>> {
 }
 
 /**
- * Every non-cancelled sale from closed cash registers whose cash date ("Data Caixa") falls in
- * [first, last], with items. Requests run one at a time to stay gentle with the store's POS.
+ * Every sale from closed cash registers whose cash date ("Data Caixa") falls in [first, last],
+ * with items. A day takes ~5–7 s to answer, so a few days are fetched at once.
  */
 export async function fetchClosedSales(storeId: string, first: Date, last: Date): Promise<XmenuClosedSale[]> {
   const { token, baseUrl } = config(storeId);
-  const sales: XmenuClosedSale[] = [];
+  const windows = dateWindows(first, last);
+  const perWindow: XmenuClosedSale[][] = new Array(windows.length);
 
-  for (const window of dateWindows(first, last)) {
+  let next = 0;
+  const worker = async () => {
+    while (next < windows.length) {
+      const i = next++;
+      perWindow[i] = await fetchWindow(windows[i]);
+    }
+  };
+
+  const fetchWindow = async (window: { from: string; to: string }) => {
+    const sales: XmenuClosedSale[] = [];
     for (let page = 0; page < MAX_PAGES_PER_WINDOW; page++) {
       const url = new URL(`${baseUrl}/v2/stores/${encodeURIComponent(storeId)}/cash-registers/closed-sales`);
       url.searchParams.set("date_field", "cash_date");
@@ -137,7 +171,48 @@ export async function fetchClosedSales(storeId: string, first: Date, last: Date)
       sales.push(...rows);
       if (!body.pagination?.hasMore || rows.length === 0) break;
     }
-  }
+    return sales;
+  };
 
-  return sales;
+  await Promise.all(Array.from({ length: Math.min(CONCURRENT_DAYS, windows.length) }, worker));
+  return perWindow.flat();
+}
+
+async function fetchAllPages<T>(baseUrl: string, token: string, path: string): Promise<T[]> {
+  const rows: T[] = [];
+  for (let page = 0; page < MAX_PAGES_PER_WINDOW; page++) {
+    const url = new URL(`${baseUrl}${path}`);
+    url.searchParams.set("limit", String(PAGE_SIZE));
+    url.searchParams.set("offset", String(page * PAGE_SIZE));
+    const body = await getPage<T>(url, token);
+    const data = body.data ?? [];
+    rows.push(...data);
+    if (!body.pagination?.hasMore || data.length === 0) break;
+  }
+  return rows;
+}
+
+/**
+ * The store's products with their group/subgroup names. Needed to classify combo components,
+ * which the sales API returns without a subgroup.
+ */
+export async function fetchCatalog(storeId: string): Promise<XmenuCatalog> {
+  const { token, baseUrl } = config(storeId);
+  const base = `/v2/stores/${encodeURIComponent(storeId)}/catalog`;
+  const [items, groups, subgroups] = await Promise.all([
+    fetchAllPages<{ productId?: number; groupId?: number | null; subgroupId?: number | null }>(baseUrl, token, `${base}/items`),
+    fetchAllPages<{ groupId?: number; name?: string | null }>(baseUrl, token, `${base}/groups`),
+    fetchAllPages<{ subgroupId?: number; name?: string | null }>(baseUrl, token, `${base}/subgroups`),
+  ]);
+  const groupName = new Map(groups.map((g) => [g.groupId, g.name?.trim() || null]));
+  const subgroupName = new Map(subgroups.map((s) => [s.subgroupId, s.name?.trim() || null]));
+  const catalog: XmenuCatalog = new Map();
+  for (const p of items) {
+    if (typeof p.productId !== "number") continue;
+    catalog.set(p.productId, {
+      groupName: groupName.get(p.groupId ?? undefined) ?? null,
+      subgroupName: subgroupName.get(p.subgroupId ?? undefined) ?? null,
+    });
+  }
+  return catalog;
 }

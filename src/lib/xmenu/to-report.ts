@@ -1,7 +1,7 @@
 import { normalizeName } from "@/lib/import/normalize";
 import { classifySubgrupo, isGenericSeller, EXCLUDE_KEYWORDS, type CategoryKey } from "@/lib/import/classify-subgrupo";
 import { addProductGroups, type ParsedHierarchicalReport } from "@/lib/import/parse-erp-report-hierarchical";
-import type { XmenuClosedSale } from "@/lib/xmenu/client";
+import type { XmenuCatalog, XmenuClosedSale } from "@/lib/xmenu/client";
 
 export type XmenuReport = ParsedHierarchicalReport & {
   salesCount: number;
@@ -27,7 +27,7 @@ function brDate(iso: string): string | null {
  * Mirrors the "Atendente → Subgrupo → produto" report: seller = item attendant (falling back to
  * the sale's waiter), category = item subgroup.
  */
-export function closedSalesToReport(sales: XmenuClosedSale[]): XmenuReport {
+export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCatalog): XmenuReport {
   const sellerCategoryQty = new Map<string, Map<CategoryKey, number>>();
   const sellerProductQty = new Map<string, Map<string, number>>();
   const productGroups = new Map<string, Set<string>>();
@@ -62,9 +62,27 @@ export function closedSalesToReport(sales: XmenuClosedSale[]): XmenuReport {
 
     const fallbackSeller = sale.header?.waiterName?.trim() || null;
 
-    for (const item of items) {
-      const productName = item.productName?.trim();
-      const qty = num(item.quantity);
+    // Each item counts once, plus each of its combo components with the component's own
+    // subgroup — like the "Listagem" report, where a "Carne de sol à moda" also adds its
+    // farofa/pirão/feijão under PORÇÕES.
+    const lines = items.flatMap((item) => [
+      { item, productName: item.productName, qty: item.quantity, groupName: item.groupName, subgroupName: item.subgroupName },
+      ...(item.components ?? []).map((c) => {
+        const cat = typeof c.productId === "number" ? catalog.get(c.productId) : undefined;
+        return {
+          item,
+          productName: c.productName,
+          qty: c.quantity,
+          groupName: cat?.groupName ?? null,
+          subgroupName: cat?.subgroupName ?? null,
+        };
+      }),
+    ]);
+
+    for (const line of lines) {
+      const { item } = line;
+      const productName = line.productName?.trim();
+      const qty = num(line.qty);
       if (!productName || qty === 0) continue;
       rowsRead++;
 
@@ -75,7 +93,7 @@ export function closedSalesToReport(sales: XmenuClosedSale[]): XmenuReport {
       }
       sellerNames.add(seller);
 
-      const subName = item.subgroupName?.trim() ?? "";
+      const subName = line.subgroupName?.trim() ?? "";
       const category = subName ? classifySubgrupo(subName) : null;
       if (category === null && subName && !EXCLUDE_KEYWORDS.some((k) => normalizeName(subName).includes(k))) {
         unmappedSubgrupos.add(subName);
@@ -90,7 +108,7 @@ export function closedSalesToReport(sales: XmenuClosedSale[]): XmenuReport {
       if (!sellerProductQty.has(seller)) sellerProductQty.set(seller, new Map());
       const prodMap = sellerProductQty.get(seller)!;
       prodMap.set(productName, (prodMap.get(productName) ?? 0) + qty);
-      addProductGroups(productGroups, productName, item.groupName, item.subgroupName);
+      addProductGroups(productGroups, productName, line.groupName, line.subgroupName);
     }
   }
 

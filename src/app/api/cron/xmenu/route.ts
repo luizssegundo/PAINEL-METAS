@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { hasXmenuToken } from "@/lib/xmenu/client";
 import { syncUnitMonthFromXmenu } from "@/lib/xmenu/sync";
 
-// Several units × several API pages, run one after another.
+// One API request per day per unit (~5–7 s each, 5 at a time per unit).
 export const maxDuration = 300;
 
 // Brazil has no DST, so a fixed offset gives the local date.
@@ -37,20 +37,25 @@ export async function GET(request: Request) {
     .not("xmenu_store_id", "is", null);
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  const results: { unit: string; month: string; ok: boolean; lines: string[] }[] = [];
-  for (const unit of units ?? []) {
-    const storeId = unit.xmenu_store_id?.trim();
-    // Stores whose token isn't configured yet are skipped quietly instead of logging a daily failure.
-    if (!storeId || !hasXmenuToken(storeId)) continue;
-    for (const refMonth of monthsToSync()) {
-      try {
-        const r = await syncUnitMonthFromXmenu({ unitId: unit.id, storeId, refMonth, actorId: null });
-        results.push({ unit: unit.name, month: refMonth, ...r });
-      } catch (err) {
-        results.push({ unit: unit.name, month: refMonth, ok: false, lines: [String(err)] });
+  // Units run in parallel (each has its own token); a unit's months run one after another.
+  const perUnit = await Promise.all(
+    (units ?? []).map(async (unit) => {
+      const storeId = unit.xmenu_store_id?.trim();
+      // Stores whose token isn't configured yet are skipped quietly instead of logging a daily failure.
+      if (!storeId || !hasXmenuToken(storeId)) return [];
+      const out: { unit: string; month: string; ok: boolean; lines: string[] }[] = [];
+      for (const refMonth of monthsToSync()) {
+        try {
+          const r = await syncUnitMonthFromXmenu({ unitId: unit.id, storeId, refMonth, actorId: null });
+          out.push({ unit: unit.name, month: refMonth, ...r });
+        } catch (err) {
+          out.push({ unit: unit.name, month: refMonth, ok: false, lines: [String(err)] });
+        }
       }
-    }
-  }
+      return out;
+    }),
+  );
+  const results = perUnit.flat();
 
   revalidatePath("/painel", "layout");
   return Response.json({ results });

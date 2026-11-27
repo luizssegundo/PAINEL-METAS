@@ -2,13 +2,16 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { applyParsedReport, logImport } from "@/lib/import/apply-report";
 import { formatCurrency } from "@/lib/format";
-import { fetchClosedSales, XmenuApiError } from "@/lib/xmenu/client";
+import { fetchCatalog, fetchClosedSales, XmenuApiError } from "@/lib/xmenu/client";
 import { closedSalesToReport } from "@/lib/xmenu/to-report";
 
 export const XMENU_IMPORT_LABEL = "Xmenu (API)";
 
 // Brazil has no DST, so a fixed offset gives the local (Natal/Mossoró/João Pessoa) date.
 const BRAZIL_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+// Nov/2026 Mossoró: items were 0.91× payments when correct, 1.68× when the API mixed sales.
+const MAX_ITEMS_OVER_PAYMENTS = 1.15;
 
 export type XmenuSyncResult = { ok: boolean; lines: string[] };
 
@@ -44,14 +47,16 @@ export async function syncUnitMonthFromXmenu({
   }
 
   let sales;
+  let catalog;
   try {
+    catalog = await fetchCatalog(storeId);
     sales = await fetchClosedSales(storeId, first, last);
   } catch (err) {
     const msg = err instanceof XmenuApiError ? err.message : `Falha ao consultar o Xmenu: ${String(err)}`;
     return finish(false, [`${msg} Nenhuma alteração foi feita.`]);
   }
 
-  const report = closedSalesToReport(sales);
+  const report = closedSalesToReport(sales, catalog);
 
   if (report.salesCount === 0) {
     return finish(false, [
@@ -67,6 +72,14 @@ export async function syncUnitMonthFromXmenu({
   if (outOfMonth) {
     return finish(false, [
       `O Xmenu devolveu vendas fora do mês (data do caixa ${outOfMonth}) — importação cancelada por segurança. Nenhuma alteração foi feita.`,
+    ]);
+  }
+
+  // Item revenue can't exceed what customers paid by much (payments = items + service + delivery
+  // − discounts). Far above it means the API mixed items between sales again — don't write it.
+  if (report.paymentsTotal > 0 && (report.totalRevenue ?? 0) > report.paymentsTotal * MAX_ITEMS_OVER_PAYMENTS) {
+    return finish(false, [
+      `O Xmenu devolveu itens somando ${formatCurrency(report.totalRevenue ?? 0)}, bem acima do total de pagamentos (${formatCurrency(report.paymentsTotal)}) — importação cancelada por segurança. Nenhuma alteração foi feita.`,
     ]);
   }
 
