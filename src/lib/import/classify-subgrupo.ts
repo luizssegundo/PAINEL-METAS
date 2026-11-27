@@ -71,6 +71,9 @@ const CATEGORY_KEYWORDS: { key: CategoryKey; keywords: string[] }[] = [
       "prato dia a dia",
       "pratos dia a dia",
       "sanduiche",
+      "hamburguer", // Mossoró's HAMBÚRGUER subgroup counts as sandwiches
+      "prato promocional", // Midway's PRATOS PROMOCIONAIS count as individual dishes
+      "pratos promocionais",
       "prato crianca",
       "pratos crianca",
       "expresso",
