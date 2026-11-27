@@ -1,7 +1,7 @@
 import "server-only";
 
-// XMenu Data API (NetControll) — read-only, v2. Docs:
-// https://aws.netcontroll.com.br/XMenuDataApi/PublicApi/docs/index.html
+// XMenu Data API (NetControll) — read-only, v2. Docs: docs/xmenu/ (PDF reference + Postman
+// collection) and https://aws.netcontroll.com.br/XMenuDataApi/PublicApi/docs/index.html
 const DEFAULT_BASE_URL = "https://aws.netcontroll.com.br/XMenuDataApi/PublicApi";
 
 // One cash date per request. Sale numbers restart every day, and on multi-day periods the API
@@ -10,8 +10,6 @@ const DEFAULT_BASE_URL = "https://aws.netcontroll.com.br/XMenuDataApi/PublicApi"
 const MAX_WINDOW_DAYS = 1;
 // Days fetched in parallel per store (each takes ~5–7 s).
 const CONCURRENT_DAYS = 5;
-// On HTTP 429, wait (Retry-After, max 15 s) and try again this many times.
-const MAX_RATE_LIMIT_RETRIES = 3;
 // closed-sales caps a page at 200 records.
 const PAGE_SIZE = 200;
 // Safety net against an endless hasMore loop (200 × 200 = 40k sales per window).
@@ -111,16 +109,12 @@ function dateWindows(first: Date, last: Date): { from: string; to: string }[] {
 }
 
 async function getPage<T>(url: URL, token: string): Promise<ApiEnvelope<T>> {
-  let res: Response;
-  for (let attempt = 0; ; attempt++) {
-    res = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (res.status !== 429 || attempt >= MAX_RATE_LIMIT_RETRIES) break;
-    const waitS = Math.min(Number(res.headers.get("retry-after")) || 2, 15);
-    await new Promise((r) => setTimeout(r, waitS * 1000));
-  }
+  // No retries: per the docs (docs/xmenu), insisting after a 429 escalates the token into
+  // progressive lockouts, the last of which only XMenu support can lift.
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    cache: "no-store",
+  });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     const retryAfter = res.headers.get("retry-after");
@@ -147,10 +141,17 @@ export async function fetchClosedSales(storeId: string, first: Date, last: Date)
   const perWindow: XmenuClosedSale[][] = new Array(windows.length);
 
   let next = 0;
+  let failed = false;
   const worker = async () => {
-    while (next < windows.length) {
+    // After any error (429 above all) the other workers stop asking for more days.
+    while (!failed && next < windows.length) {
       const i = next++;
-      perWindow[i] = await fetchWindow(windows[i]);
+      try {
+        perWindow[i] = await fetchWindow(windows[i]);
+      } catch (err) {
+        failed = true;
+        throw err;
+      }
     }
   };
 

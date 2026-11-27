@@ -1,0 +1,2666 @@
+{
+  "info": {
+    "_postman_id": "a7c3e1d0-4b2f-4c8a-9d1e-xmenu-data-api-v2",
+    "name": "XMenu Data API v2",
+    "description": "Exemplos de leitura da Public API v2 (Swagger /docs).\n\nBase URL resolvida no ambiente atual: https://aws.netcontroll.com.br/XMenuDataApi/PublicApi\nPreencha as variáveis token (Bearer gerado no Portal) e storeId (id da loja).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://aws.netcontroll.com.br/XMenuDataApi/PublicApi",
+      "description": "URL base da Public API (ex.: https://tst-aws.netcontroll.com.br/XMenuDataApi/PublicApi)."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "Token Bearer (xmdapi_...). Gerado no Portal."
+    },
+    {
+      "key": "storeId",
+      "value": "21705",
+      "description": "ID da loja (parceiro) autorizado no token."
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET sales",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Lista vendas (resumo) da loja no período.\n\nEscopo necessário: **SalesRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/sales?date_field=updated_at&from=2026-01-01T00:00:00&to=2026-12-31T23:59:59&limit=300&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "sales"
+          ],
+          "query": [
+            {
+              "key": "date_field",
+              "value": "updated_at",
+              "description": "Campo de data usado no filtro. Valores possíveis: updated_at (padrão, sync), data, data_caixa."
+            },
+            {
+              "key": "from",
+              "value": "2026-01-01T00:00:00",
+              "description": "Início do período (obrigatório na prática). Formato ISO 8601."
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31T23:59:59",
+              "description": "Fim do período (obrigatório na prática). Formato ISO 8601."
+            },
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET sales items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Lista itens de venda da loja no período.\n\nEscopo necessário: **SalesItemsRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/sales/items?date_field=updated_at&from=2026-01-01T00:00:00&to=2026-12-31T23:59:59&limit=300&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "sales",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "date_field",
+              "value": "updated_at",
+              "description": "Campo de data usado no filtro. Valores possíveis: updated_at (padrão, sync), data, data_caixa."
+            },
+            {
+              "key": "from",
+              "value": "2026-01-01T00:00:00",
+              "description": "Início do período (obrigatório na prática). Formato ISO 8601."
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31T23:59:59",
+              "description": "Fim do período (obrigatório na prática). Formato ISO 8601."
+            },
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET sales status-events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Lista eventos/histórico de status das vendas no período.\n\nEscopo necessário: **SalesStatusHistoriesRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/sales/status-events?date_field=updated_at&from=2026-01-01T00:00:00&to=2026-12-31T23:59:59&limit=300&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "sales",
+            "status-events"
+          ],
+          "query": [
+            {
+              "key": "date_field",
+              "value": "updated_at",
+              "description": "Campo de data usado no filtro. Valores possíveis: updated_at (padrão, sync), data, data_caixa."
+            },
+            {
+              "key": "from",
+              "value": "2026-01-01T00:00:00",
+              "description": "Início do período (obrigatório na prática). Formato ISO 8601."
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31T23:59:59",
+              "description": "Fim do período (obrigatório na prática). Formato ISO 8601."
+            },
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET cash-registers closed-sales",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Vendas de caixas fechados com detalhe aninhado (itens, pagamentos, fiscal, etc.).\n\nEscopo necessário: **ClosedSalesRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/cash-registers/closed-sales?from=2026-01-01T00:00:00&to=2026-12-31T23:59:59&date_field=cash_date&include_cancelled=false&include=items,payments,fiscal,delivery,customer,cancellations&limit=50&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "cash-registers",
+            "closed-sales"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "2026-01-01T00:00:00",
+              "description": "Início do período. Formato ISO 8601."
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31T23:59:59",
+              "description": "Fim do período. Formato ISO 8601."
+            },
+            {
+              "key": "date_field",
+              "value": "cash_date",
+              "description": "Base da data. Valores possíveis: cash_date (padrão, data do caixa), closing_date (data/hora de fechamento)."
+            },
+            {
+              "key": "register_id",
+              "value": "",
+              "description": "Filtra por ID numérico do caixa (opcional).",
+              "disabled": true
+            },
+            {
+              "key": "sale_guid",
+              "value": "",
+              "description": "Filtra um cupom/venda pelo GUID (opcional).",
+              "disabled": true
+            },
+            {
+              "key": "include_cancelled",
+              "value": "false",
+              "description": "Se true, inclui pedidos cancelados. Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "include",
+              "value": "items,payments,fiscal,delivery,customer,cancellations",
+              "description": "Blocos aninhados a incluir (CSV). Valores possíveis: items, payments, fiscal, delivery, customer, cancellations. Omitir = todos."
+            },
+            {
+              "key": "limit",
+              "value": "50",
+              "description": "Máximo de vendas por página. Padrão: 50. Máximo: 200."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET fiscal documents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "XMLs fiscais (NFC-e / NF-e) por período.\n\nEscopo necessário: **FiscalRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/fiscal/documents?document_type=nfce&from=2026-01-01T00:00:00&to=2026-12-31T23:59:59&status=all&include_cancellation_xml=true&limit=25&offset=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "fiscal",
+            "documents"
+          ],
+          "query": [
+            {
+              "key": "document_type",
+              "value": "nfce",
+              "description": "Tipo do documento fiscal. Valores possíveis: nfce, nfe. Obrigatório."
+            },
+            {
+              "key": "from",
+              "value": "2026-01-01T00:00:00",
+              "description": "Início do período. Formato ISO 8601."
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31T23:59:59",
+              "description": "Fim do período. Formato ISO 8601."
+            },
+            {
+              "key": "status",
+              "value": "all",
+              "description": "Filtro de status. Valores possíveis: all (padrão), authorized, cancelled, unused."
+            },
+            {
+              "key": "include_cancellation_xml",
+              "value": "true",
+              "description": "Se true, inclui XML de cancelamento quando houver. Padrão: true. Valores: true | false."
+            },
+            {
+              "key": "limit",
+              "value": "25",
+              "description": "Máximo de documentos por página (payload com XML). Padrão: 25. Máximo: 100."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Produtos do cardápio. Com detail=full: unit/group/subgroup/sides/printLocation/fiscalProduct, promotions[].promotion, dependências de produto até 3 níveis, e combos[].combo.levels (productItems + subgroupItems.products; compositions no produto composto do nível).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/items?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            },
+            {
+              "key": "external_id",
+              "value": "",
+              "description": "Código externo do produto (Produtos.IdExterno). Aliases aceitos na query (mesmo filtro): codigo, external_code. Conflito entre aliases → HTTP 400.",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog groups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Grupos de produtos.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/groups?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "groups"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog subgroups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Subgrupos de produtos.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/subgroups?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "subgroups"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog units",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Unidades de medida.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/units?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "units"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog print-locations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Locais de impressão.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/print-locations?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "print-locations"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog combos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Combos (oficial). Preferir detail=full para árvore de níveis. Caminho principal com catalog/items.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/combos?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "combos"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog levels",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Mestre Niveis (opcional). Nome do nível já vem em combos/items detail=full.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/levels?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "levels"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog item-sides",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Acompanhamentos (produto → adicional).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/item-sides?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "item-sides"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog menus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Cardápios.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/menus?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "menus"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog menu-subgroups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Subgrupos do cardápio.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/menu-subgroups?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "menu-subgroups"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog promotions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Promoções.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/promotions?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "promotions"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog observations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Observações de pedido/item.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/observations?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "observations"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog observation-subgroups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Vínculos observação ↔ subgrupo.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/observation-subgroups?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "observation-subgroups"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog fiscal-products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Classificação fiscal de produtos.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/fiscal-products?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "fiscal-products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog cmv-groups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Grupos CMV.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/cmv-groups?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "cmv-groups"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog auxiliary-stocks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Estoques auxiliares.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/auxiliary-stocks?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "auxiliary-stocks"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog turnover-sales",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Cadastro de vira-venda.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/turnover-sales?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "turnover-sales"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Usuários/operadores da loja (alias legado; preferir /people/users).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/users?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "users"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog customers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Clientes (alias legado; preferir /people/customers).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/customers?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "customers"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog suppliers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Fornecedores (alias legado; preferir /people/suppliers).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/suppliers?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "suppliers"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog accountants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Contabilistas (alias legado; preferir /people/accountants).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/accountants?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "accountants"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog roles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Cargos (alias legado; preferir /people/roles).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/roles?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "roles"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog payment-methods",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Formas de pagamento (alias legado; preferir /financial/payment-methods).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/payment-methods?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "payment-methods"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog cancel-reasons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Motivos de cancelamento (alias legado; preferir /operations/cancel-reasons).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/cancel-reasons?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "cancel-reasons"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET catalog inventory-reasons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Motivos de inventário (alias legado; preferir /operations/inventory-reasons).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/catalog/inventory-reasons?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "catalog",
+            "inventory-reasons"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET people users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Usuários/operadores da loja (sem senha/telefone).\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/people/users?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "people",
+            "users"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET people customers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Clientes cadastrados.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/people/customers?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "people",
+            "customers"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET people suppliers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Fornecedores.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/people/suppliers?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "people",
+            "suppliers"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET people accountants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Contabilistas.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/people/accountants?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "people",
+            "accountants"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET people roles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Cargos.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/people/roles?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "people",
+            "roles"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET operations cancel-reasons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Motivos de cancelamento.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/operations/cancel-reasons?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "operations",
+            "cancel-reasons"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET operations inventory-reasons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Motivos de inventário.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/operations/inventory-reasons?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "operations",
+            "inventory-reasons"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET operations sectors",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Setores da loja.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/operations/sectors?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "operations",
+            "sectors"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET operations store-hours",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Horários de funcionamento.\n\nEscopo necessário: **CatalogRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/operations/store-hours?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "operations",
+            "store-hours"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial payment-methods",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Formas de pagamento.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/payment-methods?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "payment-methods"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial accounts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Contas financeiras.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/accounts?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "accounts"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial cost-centers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Centros de custo.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/cost-centers?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "cost-centers"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial chart-of-accounts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Planos de contas.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/chart-of-accounts?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "chart-of-accounts"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial discounts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Descontos.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/discounts?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "discounts"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial discount-subgroups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Vínculos desconto ↔ subgrupo.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/discount-subgroups?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "discount-subgroups"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial consumption-types",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Tipos de consumo.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/consumption-types?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "consumption-types"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET financial consumption-tariffs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Tarifação de consumo.\n\nEscopo necessário: **FinancialRead** (ou coringa do grupo, quando existir).",
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores/{{storeId}}/financial/consumption-tariffs?limit=300&offset=0&include_deleted=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores",
+            "{{storeId}}",
+            "financial",
+            "consumption-tariffs"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "300",
+              "description": "Quantidade máxima de registros na página. Padrão: 300."
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Deslocamento da paginação. Padrão: 0."
+            },
+            {
+              "key": "updated_from",
+              "value": "",
+              "description": "Sync incremental: retorna registros com DataAtualização >= este valor (ISO 8601). Sem janela máxima de 15 dias.",
+              "disabled": true
+            },
+            {
+              "key": "include_deleted",
+              "value": "false",
+              "description": "Se true, inclui registros soft-delete (Deletado). Padrão: false. Valores: true | false."
+            },
+            {
+              "key": "id",
+              "value": "",
+              "description": "Filtro opcional pela PK interna do cadastro. Quando informado, tem precedência sobre external_id.",
+              "disabled": true
+            },
+            {
+              "key": "detail",
+              "value": "summary",
+              "description": "Nível de detalhe. Valores: summary (padrão, lista leve) | full (anexa unit/group/subgroup/sides e, em items, componentProduct nas compositions).",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
