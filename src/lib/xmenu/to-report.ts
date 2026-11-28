@@ -7,8 +7,15 @@ export type XmenuReport = ParsedHierarchicalReport & {
   salesCount: number;
   /** Service fee actually charged, per the API. */
   serviceChargeTotal: number;
-  /** Sum of payments — the revenue figure, same as XMenu's "Vendas por emissor fiscal" report. */
+  /** Sum of payments of every sale (incl. receipts without an invoice). */
   paymentsTotal: number;
+  /**
+   * Payments of sales with a fiscal document, by type (NFCE, MEI) — the revenue figure. Matches
+   * XMenu's "102 - Vendas por emissor fiscal" report to the cent (checked Nov/2026).
+   */
+  fiscalRevenueByIssuer: Map<string, number>;
+  /** Receipts without an invoice (event deposits, advances — no items): not revenue. */
+  receiptsWithoutInvoice: { count: number; total: number };
   /** Items + add-ons, without service fee (sanity check against payments). */
   itemsTotal: number;
 };
@@ -46,6 +53,8 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
   let salesWithoutItems = 0;
   let serviceChargeTotal = 0;
   let paymentsTotal = 0;
+  const fiscalRevenueByIssuer = new Map<string, number>();
+  const receiptsWithoutInvoice = { count: 0, total: 0 };
 
   for (const sale of sales) {
     if (sale.header?.cancelled) continue;
@@ -54,6 +63,13 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
 
     serviceChargeTotal += num(sale.totals?.serviceCharge);
     paymentsTotal += num(sale.totals?.paymentsTotal);
+    const issuer = sale.fiscal && !sale.fiscal.cancelled ? sale.fiscal.documentType?.trim().toUpperCase() : null;
+    if (issuer) {
+      fiscalRevenueByIssuer.set(issuer, (fiscalRevenueByIssuer.get(issuer) ?? 0) + num(sale.totals?.paymentsTotal));
+    } else {
+      receiptsWithoutInvoice.count++;
+      receiptsWithoutInvoice.total += num(sale.totals?.paymentsTotal);
+    }
 
     const items = sale.items ?? [];
     if (items.length === 0) salesWithoutItems++;
@@ -125,6 +141,8 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
     );
   }
 
+  const fiscalRevenue = [...fiscalRevenueByIssuer.values()].reduce((a, b) => a + b, 0);
+
   const foundDates = [...dates]
     .sort()
     .map(brDate)
@@ -133,9 +151,9 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
   return {
     headerFound: salesCount > 0,
     rowsRead,
-    // Real revenue = what customers paid (items + service actually charged + delivery − discounts),
-    // so no fixed 10% is added on top.
-    totalRevenue: salesCount > 0 ? Math.round(paymentsTotal * 100) / 100 : null,
+    // Real revenue = what customers paid on invoiced sales (items + service actually charged +
+    // delivery − discounts), as in "Vendas por emissor fiscal". No fixed 10% on top.
+    totalRevenue: salesCount > 0 ? Math.round(fiscalRevenue * 100) / 100 : null,
     revenueIncludesServiceFee: true,
     sellerCategoryQty,
     sellerProductQty,
@@ -148,6 +166,11 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
     salesCount,
     serviceChargeTotal: Math.round(serviceChargeTotal * 100) / 100,
     paymentsTotal: Math.round(paymentsTotal * 100) / 100,
+    fiscalRevenueByIssuer,
+    receiptsWithoutInvoice: {
+      count: receiptsWithoutInvoice.count,
+      total: Math.round(receiptsWithoutInvoice.total * 100) / 100,
+    },
     itemsTotal: Math.round(itemsTotal * 100) / 100,
   };
 }

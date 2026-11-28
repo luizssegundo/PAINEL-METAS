@@ -23,6 +23,8 @@ export type XmenuClosedSale = {
     operatorName?: string | null;
     cancelled?: boolean | null;
   } | null;
+  /** Present when the sale has a fiscal document. documentType: "NFCE" | "MEI" | … */
+  fiscal?: { documentType?: string | null; cancelled?: boolean | null } | null;
   totals?: {
     itemsGross?: number | null;
     serviceCharge?: number | null;
@@ -162,7 +164,8 @@ export async function fetchClosedSales(storeId: string, first: Date, last: Date)
       url.searchParams.set("date_field", "cash_date");
       url.searchParams.set("from", window.from);
       url.searchParams.set("to", window.to);
-      url.searchParams.set("include", "items");
+      // "fiscal" tells sales with an invoice (NFC-e/MEI — what counts as revenue) from bare receipts.
+      url.searchParams.set("include", "items,fiscal");
       url.searchParams.set("detail", "full");
       url.searchParams.set("limit", String(PAGE_SIZE));
       url.searchParams.set("offset", String(page * PAGE_SIZE));

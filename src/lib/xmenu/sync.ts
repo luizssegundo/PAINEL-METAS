@@ -96,9 +96,18 @@ export async function syncUnitMonthFromXmenu({
       ? `${report.foundDates[0]} a ${report.foundDates[report.foundDates.length - 1]}`
       : "sem data de caixa";
   lines.unshift(`${report.salesCount} venda(s) de caixas fechados (${period}).`);
+  const byIssuer = [...report.fiscalRevenueByIssuer]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([issuer, value]) => `${issuer} ${formatCurrency(value)}`)
+    .join(" + ");
   lines.push(
-    `Faturamento = total de pagamentos do Xmenu (igual ao relatório "Vendas por emissor fiscal"): itens ${formatCurrency(report.itemsTotal)} + taxa de serviço cobrada ${formatCurrency(report.serviceChargeTotal)} + entregas − descontos.`,
+    `Faturamento = vendas com nota fiscal, como no relatório "Vendas por emissor fiscal" do Xmenu: ${byIssuer || "nenhuma"}.`,
   );
+  if (report.receiptsWithoutInvoice.count > 0) {
+    lines.push(
+      `${report.receiptsWithoutInvoice.count} recebimento(s) sem nota e sem itens (sinais/adiantamentos), somando ${formatCurrency(report.receiptsWithoutInvoice.total)}, ficaram fora do faturamento.`,
+    );
+  }
 
   return finish(true, lines);
 }
