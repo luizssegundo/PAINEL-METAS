@@ -77,9 +77,9 @@ export async function syncUnitMonthFromXmenu({
 
   // Item revenue can't exceed what customers paid by much (payments = items + service + delivery
   // − discounts). Far above it means the API mixed items between sales again — don't write it.
-  if (report.paymentsTotal > 0 && (report.totalRevenue ?? 0) > report.paymentsTotal * MAX_ITEMS_OVER_PAYMENTS) {
+  if (report.paymentsTotal > 0 && report.itemsTotal > report.paymentsTotal * MAX_ITEMS_OVER_PAYMENTS) {
     return finish(false, [
-      `O Xmenu devolveu itens somando ${formatCurrency(report.totalRevenue ?? 0)}, bem acima do total de pagamentos (${formatCurrency(report.paymentsTotal)}) — importação cancelada por segurança. Nenhuma alteração foi feita.`,
+      `O Xmenu devolveu itens somando ${formatCurrency(report.itemsTotal)}, bem acima do total de pagamentos (${formatCurrency(report.paymentsTotal)}) — importação cancelada por segurança. Nenhuma alteração foi feita.`,
     ]);
   }
 
@@ -97,7 +97,7 @@ export async function syncUnitMonthFromXmenu({
       : "sem data de caixa";
   lines.unshift(`${report.salesCount} venda(s) de caixas fechados (${period}).`);
   lines.push(
-    `Conferência: taxa de serviço cobrada no Xmenu ${formatCurrency(report.serviceChargeTotal)}; total de pagamentos ${formatCurrency(report.paymentsTotal)}.`,
+    `Faturamento = total de pagamentos do Xmenu (igual ao relatório "Vendas por emissor fiscal"): itens ${formatCurrency(report.itemsTotal)} + taxa de serviço cobrada ${formatCurrency(report.serviceChargeTotal)} + entregas − descontos.`,
   );
 
   return finish(true, lines);

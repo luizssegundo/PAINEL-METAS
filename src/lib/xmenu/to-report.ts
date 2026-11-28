@@ -5,9 +5,12 @@ import type { XmenuCatalog, XmenuClosedSale } from "@/lib/xmenu/client";
 
 export type XmenuReport = ParsedHierarchicalReport & {
   salesCount: number;
-  /** Service fee actually charged, per the API (for comparison with the fixed 10% rule). */
+  /** Service fee actually charged, per the API. */
   serviceChargeTotal: number;
+  /** Sum of payments — the revenue figure, same as XMenu's "Vendas por emissor fiscal" report. */
   paymentsTotal: number;
+  /** Items + add-ons, without service fee (sanity check against payments). */
+  itemsTotal: number;
 };
 
 const NO_SELLER = "Sem vendedor";
@@ -37,7 +40,7 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
   const dates = new Set<string>();
   const warnings: string[] = [];
 
-  let totalRevenue = 0;
+  let itemsTotal = 0;
   let rowsRead = 0;
   let salesCount = 0;
   let salesWithoutItems = 0;
@@ -55,10 +58,9 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
     const items = sale.items ?? [];
     if (items.length === 0) salesWithoutItems++;
 
-    // Revenue without service fee, like the PDF report (items + add-ons).
     const itemsGross =
       sale.totals?.itemsGross ?? items.reduce((acc, i) => acc + num(i.lineTotal) + num(i.additionsTotal), 0);
-    totalRevenue += num(itemsGross);
+    itemsTotal += num(itemsGross);
 
     const fallbackSeller = sale.header?.waiterName?.trim() || null;
 
@@ -131,8 +133,10 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
   return {
     headerFound: salesCount > 0,
     rowsRead,
-    totalRevenue: salesCount > 0 ? Math.round(totalRevenue * 100) / 100 : null,
-    revenueIncludesServiceFee: false,
+    // Real revenue = what customers paid (items + service actually charged + delivery − discounts),
+    // so no fixed 10% is added on top.
+    totalRevenue: salesCount > 0 ? Math.round(paymentsTotal * 100) / 100 : null,
+    revenueIncludesServiceFee: true,
     sellerCategoryQty,
     sellerProductQty,
     productGroups,
@@ -144,5 +148,6 @@ export function closedSalesToReport(sales: XmenuClosedSale[], catalog: XmenuCata
     salesCount,
     serviceChargeTotal: Math.round(serviceChargeTotal * 100) / 100,
     paymentsTotal: Math.round(paymentsTotal * 100) / 100,
+    itemsTotal: Math.round(itemsTotal * 100) / 100,
   };
 }
