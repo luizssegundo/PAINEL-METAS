@@ -10,6 +10,7 @@ export const EXCLUDE_KEYWORDS = [
   "taxa",
   "kids",
   "ponto da carne",
+  "opcao", // combo choice levels ("OPÇÃO 2" in Mossoró), not a product category
   "teste",
   "obs sanduiche",
   "ifood",
