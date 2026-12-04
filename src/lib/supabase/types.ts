@@ -491,6 +491,135 @@ export type Database = {
         }
         Relationships: []
       }
+      xmenu_daily_delivery: {
+        Row: {
+          amount: number
+          delivery_fee: number
+          is_pickup: boolean
+          orders: number
+          origin: string
+          sale_date: string
+          unit_id: string
+        }
+        Insert: {
+          amount?: number
+          delivery_fee?: number
+          is_pickup?: boolean
+          orders?: number
+          origin: string
+          sale_date: string
+          unit_id: string
+        }
+        Update: {
+          amount?: number
+          delivery_fee?: number
+          is_pickup?: boolean
+          orders?: number
+          origin?: string
+          sale_date?: string
+          unit_id?: string
+        }
+        Relationships: []
+      }
+      xmenu_daily_products: {
+        Row: {
+          amount: number
+          from_combo: boolean
+          group_name: string | null
+          product_name: string
+          qty: number
+          sale_date: string
+          subgroup_name: string | null
+          unit_id: string
+        }
+        Insert: {
+          amount?: number
+          from_combo?: boolean
+          group_name?: string | null
+          product_name: string
+          qty?: number
+          sale_date: string
+          subgroup_name?: string | null
+          unit_id: string
+        }
+        Update: {
+          amount?: number
+          from_combo?: boolean
+          group_name?: string | null
+          product_name?: string
+          qty?: number
+          sale_date?: string
+          subgroup_name?: string | null
+          unit_id?: string
+        }
+        Relationships: []
+      }
+      xmenu_daily_seller_products: {
+        Row: {
+          product_name: string
+          qty: number
+          sale_date: string
+          seller_name: string
+          unit_id: string
+        }
+        Insert: {
+          product_name: string
+          qty?: number
+          sale_date: string
+          seller_name: string
+          unit_id: string
+        }
+        Update: {
+          product_name?: string
+          qty?: number
+          sale_date?: string
+          seller_name?: string
+          unit_id?: string
+        }
+        Relationships: []
+      }
+      xmenu_daily_totals: {
+        Row: {
+          fiscal_revenue: number
+          items_total: number
+          payments_total: number
+          people: number
+          receipts_without_invoice_count: number
+          receipts_without_invoice_total: number
+          sale_date: string
+          sales_count: number
+          service_charge: number
+          synced_at: string
+          unit_id: string
+        }
+        Insert: {
+          fiscal_revenue?: number
+          items_total?: number
+          payments_total?: number
+          people?: number
+          receipts_without_invoice_count?: number
+          receipts_without_invoice_total?: number
+          sale_date: string
+          sales_count?: number
+          service_charge?: number
+          synced_at?: string
+          unit_id: string
+        }
+        Update: {
+          fiscal_revenue?: number
+          items_total?: number
+          payments_total?: number
+          people?: number
+          receipts_without_invoice_count?: number
+          receipts_without_invoice_total?: number
+          sale_date?: string
+          sales_count?: number
+          service_charge?: number
+          synced_at?: string
+          unit_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -4,6 +4,9 @@ import { applyParsedReport, logImport } from "@/lib/import/apply-report";
 import { formatCurrency } from "@/lib/format";
 import { fetchCatalog, fetchClosedSales, XmenuApiError } from "@/lib/xmenu/client";
 import { closedSalesToReport } from "@/lib/xmenu/to-report";
+import { replaceDailyAggregates, salesToDailyAggregates } from "@/lib/xmenu/daily";
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 export const XMENU_IMPORT_LABEL = "Xmenu (API)";
 
@@ -83,13 +86,23 @@ export async function syncUnitMonthFromXmenu({
     ]);
   }
 
-  const lines = await applyParsedReport(createAdminClient(), {
+  const db = createAdminClient();
+  const lines = await applyParsedReport(db, {
     unitId,
     refMonth,
     parsed: report,
     source: "erp",
     externalRef: XMENU_IMPORT_LABEL,
   });
+
+  // Daily aggregates for the weekly report, from the same sales (no extra API calls). A failure
+  // here must not undo the month import above, so it only adds a warning line.
+  try {
+    const agg = salesToDailyAggregates(unitId, sales, catalog);
+    await replaceDailyAggregates(db, unitId, isoDay(first), isoDay(last), agg);
+  } catch (err) {
+    lines.push(`Aviso: os totais diários (relatório semanal) não foram gravados — ${String(err)}`);
+  }
 
   const period =
     report.foundDates.length > 0

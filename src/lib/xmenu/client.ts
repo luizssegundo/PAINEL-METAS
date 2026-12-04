@@ -22,6 +22,18 @@ export type XmenuClosedSale = {
     waiterName?: string | null;
     operatorName?: string | null;
     cancelled?: boolean | null;
+    people?: number | null;
+  } | null;
+  /**
+   * Present on delivery/pickup sales. It also carries the customer's name, phone and address:
+   * never store that — only the aggregates in daily.ts are kept.
+   */
+  delivery?: {
+    isDelivery?: boolean | null;
+    isPickup?: boolean | null;
+    fee?: number | null;
+    /** Set on marketplace (iFood) orders; null on orders taken by phone. */
+    marketplaceOrderId?: string | null;
   } | null;
   /** Present when the sale has a fiscal document. documentType: "NFCE" | "MEI" | … */
   fiscal?: { documentType?: string | null; cancelled?: boolean | null } | null;
@@ -165,7 +177,8 @@ export async function fetchClosedSales(storeId: string, first: Date, last: Date)
       url.searchParams.set("from", window.from);
       url.searchParams.set("to", window.to);
       // "fiscal" tells sales with an invoice (NFC-e/MEI — what counts as revenue) from bare receipts.
-      url.searchParams.set("include", "items,fiscal");
+      // "delivery" gives the order origin (iFood vs phone) for the weekly report.
+      url.searchParams.set("include", "items,fiscal,delivery");
       url.searchParams.set("detail", "full");
       url.searchParams.set("limit", String(PAGE_SIZE));
       url.searchParams.set("offset", String(page * PAGE_SIZE));
