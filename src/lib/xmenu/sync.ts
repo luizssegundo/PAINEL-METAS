@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/format";
 import { fetchCatalog, fetchClosedSales, XmenuApiError } from "@/lib/xmenu/client";
 import { closedSalesToReport } from "@/lib/xmenu/to-report";
 import { replaceDailyAggregates, salesToDailyAggregates } from "@/lib/xmenu/daily";
+import { dropRepeatedItems } from "@/lib/xmenu/sanitize";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -49,15 +50,16 @@ export async function syncUnitMonthFromXmenu({
     return finish(false, ["Mês ainda não começou — nada a importar do Xmenu."]);
   }
 
-  let sales;
+  let rawSales;
   let catalog;
   try {
     catalog = await fetchCatalog(storeId);
-    sales = await fetchClosedSales(storeId, first, last);
+    rawSales = await fetchClosedSales(storeId, first, last);
   } catch (err) {
     const msg = err instanceof XmenuApiError ? err.message : `Falha ao consultar o Xmenu: ${String(err)}`;
     return finish(false, [`${msg} Nenhuma alteração foi feita.`]);
   }
+  const { sales, lines: sanitizeLines } = dropRepeatedItems(rawSales);
 
   const report = closedSalesToReport(sales, catalog);
 
@@ -97,9 +99,22 @@ export async function syncUnitMonthFromXmenu({
 
   // Daily aggregates for the weekly report, from the same sales (no extra API calls). A failure
   // here must not undo the month import above, so it only adds a warning line.
+  lines.push(...sanitizeLines);
   try {
     const agg = salesToDailyAggregates(unitId, sales, catalog);
     await replaceDailyAggregates(db, unitId, isoDay(first), isoDay(last), agg);
+    // Diagnostic only: a day whose items far exceed what was paid may still carry API noise
+    // (it can also be legit, e.g. an event paid in advance).
+    const oddDays = agg.totals
+      .filter((t) => {
+        const paid = t.payments_total ?? 0;
+        return paid > 0 && (t.items_total ?? 0) > paid * MAX_ITEMS_OVER_PAYMENTS;
+      })
+      .map((t) => `${t.sale_date.slice(8, 10)}/${t.sale_date.slice(5, 7)}`)
+      .sort();
+    if (oddDays.length > 0) {
+      lines.push(`Diagnóstico: dias com itens bem acima dos pagamentos: ${oddDays.join(", ")}.`);
+    }
   } catch (err) {
     lines.push(`Aviso: os totais diários (relatório semanal) não foram gravados — ${String(err)}`);
   }

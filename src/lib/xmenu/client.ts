@@ -46,6 +46,10 @@ export type XmenuClosedSale = {
 };
 
 export type XmenuSaleItem = {
+  /** Unique per item line. The same guid in two sales means the API repeated the item. */
+  itemGuid?: string | null;
+  /** When the item was launched (local time, ISO without offset). */
+  soldAt?: string | null;
   productId?: number | null;
   productName?: string | null;
   groupName?: string | null;
