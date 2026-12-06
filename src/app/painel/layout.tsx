@@ -38,6 +38,9 @@ export default async function PainelLayout({ children }: { children: React.React
               <Link href="/painel/lancamentos" className="hover:text-white">
                 Resumo
               </Link>
+              <Link href="/painel/semanal" className="hover:text-white">
+                Semanal
+              </Link>
               {showAdminNav ? (
                 <Link href="/painel/administracao" className="hover:text-white">
                   Administração
