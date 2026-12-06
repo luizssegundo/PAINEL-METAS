@@ -140,7 +140,10 @@ export function salesToDailyAggregates(
         const qty = num(line.qty);
         if (!productName || qty === 0) continue;
 
-        const pKey = `${day}|${productName}|${line.fromCombo}`;
+        // The same name can exist in two subgroups (Midway: CHOPP HEINEKEN in CERVEJAS and in
+        // HAPPY HOUR), so the subgroup is part of the key. "" stands for "no subgroup".
+        const subgroupName = cleanName(line.subgroupName) ?? "";
+        const pKey = `${day}|${productName}|${line.fromCombo}|${subgroupName}`;
         let p = products.get(pKey);
         if (!p) {
           p = {
@@ -149,7 +152,7 @@ export function salesToDailyAggregates(
             product_name: productName,
             from_combo: line.fromCombo,
             group_name: cleanName(line.groupName),
-            subgroup_name: cleanName(line.subgroupName),
+            subgroup_name: subgroupName,
             qty: 0,
             amount: 0,
           };

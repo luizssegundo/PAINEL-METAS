@@ -148,7 +148,7 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
               Semana: <span className="font-semibold text-ink">{qtyFmt(u.rodizio.total.cur)}</span> contra{" "}
               {qtyFmt(u.rodizio.total.prev)} <Variation c={u.rodizio.total} />
               {u.rodizio.halves.cur || u.rodizio.halves.prev
-                ? ` · meio rodízio: ${qtyFmt(u.rodizio.halves.cur)} contra ${qtyFmt(u.rodizio.halves.prev)}`
+                ? ` · meio e infantil: ${qtyFmt(u.rodizio.halves.cur)} contra ${qtyFmt(u.rodizio.halves.prev)}`
                 : ""}
             </p>
           </div>

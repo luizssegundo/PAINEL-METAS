@@ -35,7 +35,6 @@ const CATEGORIES: { label: string; match: (subgroup: string) => boolean }[] = [
   { label: "Tábuas (todas)", match: (s) => s.startsWith("tabua -") },
   { label: "Grill Chef Tábua", match: (s) => s === "grill chef tabua" },
   { label: "Parrilla", match: (s) => s === "parrilla" || s === "classicos da parrilla" },
-  { label: "Rodízio de Petiscos", match: (s) => s === "rodizio de petiscos" },
   { label: "Happy Hour", match: (s) => s === "happy hour" },
   { label: "Pratos Dia a Dia", match: (s) => isDailyDishSubgroup(s) },
   { label: "Drinks", match: (s) => s === "drinks" },
@@ -267,8 +266,9 @@ export async function loadWeeklyReport(
       }
       if (subgroup === "rodizio de petiscos") {
         rodizio ??= { perDay: Array(7).fill(0), total: zero(), halves: zero() };
-        // "1/2 ROD PETISCO" is half a rodízio: counted apart, as the portal report does.
-        if (product.startsWith("1/2")) {
+        // Half and kids rodízios ("1/2 ROD PETISCO", "RODIZIL INFANTIL") are counted apart, as the
+        // portal report counts only the full one.
+        if (product.startsWith("1/2") || product.includes("infantil")) {
           rodizio.halves[w] += qty;
         } else {
           rodizio.total[w] += qty;

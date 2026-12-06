@@ -529,7 +529,7 @@ export type Database = {
           product_name: string
           qty: number
           sale_date: string
-          subgroup_name: string | null
+          subgroup_name: string
           unit_id: string
         }
         Insert: {
@@ -539,7 +539,7 @@ export type Database = {
           product_name: string
           qty?: number
           sale_date: string
-          subgroup_name?: string | null
+          subgroup_name?: string
           unit_id: string
         }
         Update: {
@@ -549,7 +549,7 @@ export type Database = {
           product_name?: string
           qty?: number
           sale_date?: string
-          subgroup_name?: string | null
+          subgroup_name?: string
           unit_id?: string
         }
         Relationships: []
