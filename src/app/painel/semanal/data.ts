@@ -76,7 +76,7 @@ export type UnitWeek = {
   fiscalRevenue: Compare;
   sales: Compare;
   people: Compare;
-  /** Items total per day of the current week (index 0 = Monday). */
+  /** Revenue as in the goals panel (fiscal sales) per day of the current week (index 0 = Monday). */
   daily: number[];
   categories: { label: string; qty: Compare }[];
   happyHour: { product: string; qty: Compare }[];
@@ -220,7 +220,7 @@ export async function loadWeeklyReport(
       u.fiscalRevenue[w] += Number(t.fiscal_revenue);
       u.sales[w] += Number(t.sales_count);
       u.people[w] += Number(t.people);
-      if (w === "cur") u.daily[dayIndex(t.sale_date)] += Number(t.items_total);
+      if (w === "cur") u.daily[dayIndex(t.sale_date)] += Number(t.fiscal_revenue);
     }
 
     const categoryQty = new Map<string, Compare>();

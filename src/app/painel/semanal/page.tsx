@@ -120,10 +120,10 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 bg-navy px-5 py-3 text-white">
         <h2 className="font-serif text-xl font-semibold">{u.name}</h2>
         <p className="text-sm">
-          <span className="font-semibold">{brl(u.itemsTotal.cur)}</span>{" "}
-          <span className="text-white/70">vs. {brl(u.itemsTotal.prev)}</span>{" "}
+          <span className="font-semibold">{brl(u.fiscalRevenue.cur)}</span>{" "}
+          <span className="text-white/70">vs. {brl(u.fiscalRevenue.prev)}</span>{" "}
           <span className="rounded bg-white px-1.5 py-0.5">
-            <Variation c={u.itemsTotal} />
+            <Variation c={u.fiscalRevenue} />
           </span>
         </p>
       </div>
@@ -136,7 +136,7 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
         ) : null}
 
         <div>
-          <h3 className="mb-2 font-serif text-base font-semibold text-navy">Vendas por dia (itens)</h3>
+          <h3 className="mb-2 font-serif text-base font-semibold text-navy">Faturamento por dia</h3>
           <DayBars values={u.daily} dates={dates} format={(v) => (v ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : "0")} />
         </div>
 
@@ -230,10 +230,10 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
   const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const us = report.units;
 
-  const total = sum(us.map((u) => u.itemsTotal));
-  const fiscal = sum(us.map((u) => u.fiscalRevenue));
-  const ranked = [...us].sort((a, b) => b.itemsTotal.cur - a.itemsTotal.cur);
-  const maxCur = Math.max(...us.map((u) => u.itemsTotal.cur), 1);
+  const total = sum(us.map((u) => u.fiscalRevenue));
+  const people = sum(us.map((u) => u.people));
+  const ranked = [...us].sort((a, b) => b.fiscalRevenue.cur - a.fiscalRevenue.cur);
+  const maxCur = Math.max(...us.map((u) => u.fiscalRevenue.cur), 1);
   const weekend = us.flatMap((u) => u.weekendDailyDishes.map((w) => ({ unit: u.name, ...w })));
   const atypical = us.flatMap((u) => u.atypical.map((a) => ({ unit: u.name, ...a })));
   const atypicalTotal = {
@@ -282,7 +282,7 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg border-l-4 border-navy bg-white p-4">
-              <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">Vendas da semana (itens)</p>
+              <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">Faturamento da semana</p>
               <p className="mt-1 text-2xl font-bold text-navy">{brl(total.cur)}</p>
               <p className="text-xs text-ink-soft">contra {brl(total.prev)}</p>
             </div>
@@ -294,19 +294,20 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
               <p className="text-xs text-ink-soft">{us.length} loja(s) no XMenu</p>
             </div>
             <div className="rounded-lg border-l-4 border-navy bg-white p-4">
-              <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">Faturamento com nota</p>
-              <p className="mt-1 text-2xl font-bold text-navy">{brl(fiscal.cur)}</p>
+              <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">Pessoas / ticket por pessoa</p>
+              <p className="mt-1 text-2xl font-bold text-navy">{qtyFmt(people.cur)}</p>
               <p className="text-xs text-ink-soft">
-                contra {brl(fiscal.prev)} <Variation c={fiscal} />
+                {brl(ratio(total.cur, people.cur))} por pessoa{" "}
+                <Variation c={{ cur: ratio(total.cur, people.cur), prev: ratio(total.prev, people.prev) }} />
               </p>
             </div>
             <div className="rounded-lg border-l-4 border-navy bg-white p-4">
               <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">Maior / menor</p>
               <p className="mt-1 text-sm font-semibold text-navy">
-                {ranked[0].name}: {brl(ranked[0].itemsTotal.cur)}
+                {ranked[0].name}: {brl(ranked[0].fiscalRevenue.cur)}
               </p>
               <p className="text-sm text-ink-soft">
-                {ranked[ranked.length - 1].name}: {brl(ranked[ranked.length - 1].itemsTotal.cur)}
+                {ranked[ranked.length - 1].name}: {brl(ranked[ranked.length - 1].fiscalRevenue.cur)}
               </p>
             </div>
           </section>
@@ -318,11 +319,11 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
                 <div key={u.unitId} className="flex items-center gap-3 text-sm">
                   <span className="w-28 shrink-0 font-semibold text-ink">{u.name}</span>
                   <div className="h-5 flex-1 overflow-hidden rounded bg-table-head">
-                    <div className="h-full rounded bg-navy" style={{ width: `${(u.itemsTotal.cur / maxCur) * 100}%` }} />
+                    <div className="h-full rounded bg-navy" style={{ width: `${(u.fiscalRevenue.cur / maxCur) * 100}%` }} />
                   </div>
-                  <span className="w-32 text-right font-semibold tabular-nums">{brl(u.itemsTotal.cur)}</span>
+                  <span className="w-32 text-right font-semibold tabular-nums">{brl(u.fiscalRevenue.cur)}</span>
                   <span className="w-16 text-right">
-                    <Variation c={u.itemsTotal} />
+                    <Variation c={u.fiscalRevenue} />
                   </span>
                 </div>
               ))}
@@ -332,56 +333,53 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
                 <thead className="bg-table-head font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">
                   <tr>
                     <th className={TH}>Loja</th>
-                    <th className={TH}>Vendas atual</th>
-                    <th className={TH}>Vendas anterior</th>
-                    <th className={TH}>Var.</th>
-                    <th className={TH}>Com nota atual</th>
+                    <th className={TH}>Faturamento atual</th>
+                    <th className={TH}>Anterior</th>
                     <th className={TH}>Var.</th>
                     <th className={TH}>Pessoas</th>
+                    <th className={TH}>Var.</th>
+                    <th className={TH}>Ticket p/ pessoa</th>
                     <th className={TH}>Var.</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {us.map((u) => (
-                    <tr key={u.unitId} className="border-t border-border-navy-soft">
-                      <td className={TD}>{u.name}</td>
-                      <td className={TD}>{brl(u.itemsTotal.cur)}</td>
-                      <td className={TD}>{brl(u.itemsTotal.prev)}</td>
-                      <td className={TD}>
-                        <Variation c={u.itemsTotal} />
-                      </td>
-                      <td className={TD}>{brl(u.fiscalRevenue.cur)}</td>
-                      <td className={TD}>
-                        <Variation c={u.fiscalRevenue} />
-                      </td>
-                      <td className={TD}>{qtyFmt(u.people.cur)}</td>
-                      <td className={TD}>
-                        <Variation c={u.people} />
-                      </td>
-                    </tr>
-                  ))}
-                  <tr className="border-t border-border-navy bg-yellow/25 font-semibold">
-                    <td className={TD}>Total</td>
-                    <td className={TD}>{brl(total.cur)}</td>
-                    <td className={TD}>{brl(total.prev)}</td>
-                    <td className={TD}>
-                      <Variation c={total} />
-                    </td>
-                    <td className={TD}>{brl(fiscal.cur)}</td>
-                    <td className={TD}>
-                      <Variation c={fiscal} />
-                    </td>
-                    <td className={TD}>{qtyFmt(sum(us.map((u) => u.people)).cur)}</td>
-                    <td className={TD}>
-                      <Variation c={sum(us.map((u) => u.people))} />
-                    </td>
-                  </tr>
+                  {[
+                    ...us.map((u) => ({ key: u.unitId, name: u.name, rev: u.fiscalRevenue, ppl: u.people })),
+                    { key: "total", name: "Total", rev: total, ppl: people },
+                  ].map((r) => {
+                    const ticket = { cur: ratio(r.rev.cur, r.ppl.cur), prev: ratio(r.rev.prev, r.ppl.prev) };
+                    return (
+                      <tr
+                        key={r.key}
+                        className={
+                          r.key === "total"
+                            ? "border-t border-border-navy bg-yellow/25 font-semibold"
+                            : "border-t border-border-navy-soft"
+                        }
+                      >
+                        <td className={TD}>{r.name}</td>
+                        <td className={TD}>{brl(r.rev.cur)}</td>
+                        <td className={TD}>{brl(r.rev.prev)}</td>
+                        <td className={TD}>
+                          <Variation c={r.rev} />
+                        </td>
+                        <td className={TD}>{qtyFmt(r.ppl.cur)}</td>
+                        <td className={TD}>
+                          <Variation c={r.ppl} />
+                        </td>
+                        <td className={TD}>{brl(ticket.cur)}</td>
+                        <td className={TD}>
+                          <Variation c={ticket} />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
             <p className="mt-2 text-xs text-ink-soft">
-              &quot;Vendas&quot; soma os itens vendidos, como o relatório 113 do XMenu. &quot;Com nota&quot; é o faturamento do
-              painel de metas (NFC-e + MEI). Pessoas = número de pessoas informado nas mesas.
+              Faturamento igual ao do painel de metas: vendas com nota fiscal (NFC-e + MEI), com a taxa de serviço. A soma
+              das semanas de um mês dá o faturamento do mês no painel. Pessoas = número informado nas mesas.
             </p>
           </section>
 
@@ -463,8 +461,8 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
             <section className="rounded-lg border border-[#e8d29a] border-l-[6px] border-l-[#b8860b] bg-[#fff8e6] p-4">
               <h2 className="font-semibold text-[#8a6500]">Lançamentos atípicos (pacotes de evento, taxa de rolha)</h2>
               <p className="mt-1 text-sm text-ink">
-                Somam {brl(atypicalTotal.cur)} na semana atual e {brl(atypicalTotal.prev)} na anterior. Sem eles, as vendas
-                ficam em {brl(total.cur - atypicalTotal.cur)} contra {brl(total.prev - atypicalTotal.prev)} (
+                Somam {brl(atypicalTotal.cur)} na semana atual e {brl(atypicalTotal.prev)} na anterior. Sem eles, o faturamento
+                fica em {brl(total.cur - atypicalTotal.cur)} contra {brl(total.prev - atypicalTotal.prev)} (
                 <Variation c={{ cur: total.cur - atypicalTotal.cur, prev: total.prev - atypicalTotal.prev }} />
                 ).
               </p>
