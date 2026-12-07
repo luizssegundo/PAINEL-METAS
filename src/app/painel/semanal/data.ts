@@ -112,22 +112,81 @@ async function fetchAll<T>(
   }
 }
 
-/** Most recent day with XMenu daily data among the given units, or null when there is none. */
+/**
+ * Most recent day with XMenu daily data among the viewer's units, or null when there is none.
+ * Read through a database function so quantities-only viewers (who can't read the totals) get it too.
+ */
 export async function lastDataDay(unitIds: string[]): Promise<string | null> {
   if (unitIds.length === 0) return null;
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("xmenu_daily_totals")
-    .select("sale_date")
-    .in("unit_id", unitIds)
-    .order("sale_date", { ascending: false })
-    .limit(1);
-  return data?.[0]?.sale_date ?? null;
+  const { data } = await supabase.rpc("app_last_xmenu_day");
+  return data ?? null;
+}
+
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+async function loadWithValues(supabase: Client, unitIds: string[], from: string, to: string) {
+  return Promise.all([
+    fetchAll<TotalsRow>((a, b) =>
+      supabase
+        .from("xmenu_daily_totals")
+        .select("unit_id, sale_date, items_total, fiscal_revenue, sales_count, people")
+        .in("unit_id", unitIds)
+        .gte("sale_date", from)
+        .lte("sale_date", to)
+        .order("unit_id")
+        .order("sale_date")
+        .range(a, b),
+    ),
+    fetchAll<ProductRow>((a, b) =>
+      supabase
+        .from("xmenu_daily_products")
+        .select("unit_id, sale_date, product_name, subgroup_name, qty, amount")
+        .in("unit_id", unitIds)
+        .eq("from_combo", false)
+        .gte("sale_date", from)
+        .lte("sale_date", to)
+        .order("unit_id")
+        .order("sale_date")
+        .order("product_name")
+        .range(a, b),
+    ),
+    fetchAll<DeliveryRow>((a, b) =>
+      supabase
+        .from("xmenu_daily_delivery")
+        .select("unit_id, sale_date, origin, is_pickup, orders, amount")
+        .in("unit_id", unitIds)
+        .gte("sale_date", from)
+        .lte("sale_date", to)
+        .order("unit_id")
+        .order("sale_date")
+        .range(a, b),
+    ),
+  ]);
+}
+
+/** Quantities only, through database functions that return no money columns. */
+async function loadQuantitiesOnly(supabase: Client, from: string, to: string) {
+  const [products, delivery] = await Promise.all([
+    fetchAll<Omit<ProductRow, "amount">>((a, b) =>
+      supabase.rpc("app_daily_product_qty", { p_from: from, p_to: to }).range(a, b),
+    ),
+    fetchAll<Omit<DeliveryRow, "amount">>((a, b) =>
+      supabase.rpc("app_daily_delivery_orders", { p_from: from, p_to: to }).range(a, b),
+    ),
+  ]);
+  return [
+    [] as TotalsRow[],
+    products.map((p): ProductRow => ({ ...p, amount: 0 })),
+    delivery.map((d): DeliveryRow => ({ ...d, amount: 0 })),
+  ] as const;
 }
 
 export async function loadWeeklyReport(
   weekStart: string,
   units: { id: string; name: string }[],
+  /** False for quantities-only viewers: money tables are closed to them, so read quantities only. */
+  seesValues = true,
 ): Promise<WeeklyReport> {
   const supabase = await createClient();
   const unitIds = units.map((u) => u.id);
@@ -141,43 +200,9 @@ export async function loadWeeklyReport(
   const prevEnd = addDays(prevStart, days - 1);
   const partial = dataEnd < weekEnd;
 
-  const [totals, products, delivery] = await Promise.all([
-    fetchAll<TotalsRow>((a, b) =>
-      supabase
-        .from("xmenu_daily_totals")
-        .select("unit_id, sale_date, items_total, fiscal_revenue, sales_count, people")
-        .in("unit_id", unitIds)
-        .gte("sale_date", prevStart)
-        .lte("sale_date", dataEnd)
-        .order("unit_id")
-        .order("sale_date")
-        .range(a, b),
-    ),
-    fetchAll<ProductRow>((a, b) =>
-      supabase
-        .from("xmenu_daily_products")
-        .select("unit_id, sale_date, product_name, subgroup_name, qty, amount")
-        .in("unit_id", unitIds)
-        .eq("from_combo", false)
-        .gte("sale_date", prevStart)
-        .lte("sale_date", dataEnd)
-        .order("unit_id")
-        .order("sale_date")
-        .order("product_name")
-        .range(a, b),
-    ),
-    fetchAll<DeliveryRow>((a, b) =>
-      supabase
-        .from("xmenu_daily_delivery")
-        .select("unit_id, sale_date, origin, is_pickup, orders, amount")
-        .in("unit_id", unitIds)
-        .gte("sale_date", prevStart)
-        .lte("sale_date", dataEnd)
-        .order("unit_id")
-        .order("sale_date")
-        .range(a, b),
-    ),
-  ]);
+  const [totals, products, delivery] = seesValues
+    ? await loadWithValues(supabase, unitIds, prevStart, dataEnd)
+    : await loadQuantitiesOnly(supabase, prevStart, dataEnd);
 
   // Which week a day belongs to, or null for the days of the previous week past the comparison window.
   const weekOf = (day: string): "cur" | "prev" | null =>

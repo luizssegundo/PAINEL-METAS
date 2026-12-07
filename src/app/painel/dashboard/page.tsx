@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { requireViewer } from "@/lib/viewer";
 import { currentMonthKey } from "@/lib/months";
 import { loadYearSeries } from "./data";
@@ -12,6 +13,7 @@ export default async function DashboardPage({
   const monthKey = sp.mes ?? currentMonthKey();
 
   const viewer = await requireViewer();
+  if (!viewer.seesValues) redirect("/painel"); // the dashboard is all money values
   if (!viewer.hasProfile || viewer.units.length === 0) {
     return <p className="text-sm text-ink-soft">Nenhuma unidade liberada para o seu usuário.</p>;
   }

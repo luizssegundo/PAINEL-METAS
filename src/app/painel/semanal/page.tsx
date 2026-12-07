@@ -112,13 +112,14 @@ function DayBars({ values, dates, format }: { values: number[]; dates: string[];
   );
 }
 
-function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
+function UnitSection({ u, dates, showValues }: { u: UnitWeek; dates: string[]; showValues: boolean }) {
   const deliveryOrders = sum([u.delivery.telefone.orders, u.delivery.ifood.orders]);
   const deliveryAmount = sum([u.delivery.telefone.amount, u.delivery.ifood.amount]);
   return (
     <section className="overflow-hidden rounded-lg border border-border-navy bg-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2 bg-navy px-5 py-3 text-white">
         <h2 className="font-serif text-xl font-semibold">{u.name}</h2>
+        {showValues ? (
         <p className="text-sm">
           <span className="font-semibold">{brl(u.fiscalRevenue.cur)}</span>{" "}
           <span className="text-white/70">vs. {brl(u.fiscalRevenue.prev)}</span>{" "}
@@ -126,6 +127,7 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
             <Variation c={u.fiscalRevenue} />
           </span>
         </p>
+        ) : null}
       </div>
       <div className="space-y-6 p-5">
         {u.weekendDailyDishes.length > 0 ? (
@@ -135,10 +137,12 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
           </p>
         ) : null}
 
+        {showValues ? (
         <div>
           <h3 className="mb-2 font-serif text-base font-semibold text-navy">Faturamento por dia</h3>
           <DayBars values={u.daily} dates={dates} format={(v) => (v ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : "0")} />
         </div>
+        ) : null}
 
         {u.rodizio ? (
           <div>
@@ -182,6 +186,7 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
               ]}
               total="Total"
             />
+            {showValues ? (
             <CompareTable
               title="Entregas: valor"
               head="Origem"
@@ -192,12 +197,17 @@ function UnitSection({ u, dates }: { u: UnitWeek; dates: string[] }) {
               total="Total"
               format={brl}
             />
+            ) : null}
             <p className="text-sm text-ink-soft">
-              Ticket médio: <span className="font-semibold text-ink">{brl(ratio(deliveryAmount.cur, deliveryOrders.cur))}</span>{" "}
-              contra {brl(ratio(deliveryAmount.prev, deliveryOrders.prev))}{" "}
-              <Variation
-                c={{ cur: ratio(deliveryAmount.cur, deliveryOrders.cur), prev: ratio(deliveryAmount.prev, deliveryOrders.prev) }}
-              />
+              {showValues ? (
+                <>
+                  Ticket médio: <span className="font-semibold text-ink">{brl(ratio(deliveryAmount.cur, deliveryOrders.cur))}</span>{" "}
+                  contra {brl(ratio(deliveryAmount.prev, deliveryOrders.prev))}{" "}
+                  <Variation
+                    c={{ cur: ratio(deliveryAmount.cur, deliveryOrders.cur), prev: ratio(deliveryAmount.prev, deliveryOrders.prev) }}
+                  />
+                </>
+              ) : null}
               {u.delivery.pickups.cur ? ` · ${u.delivery.pickups.cur} retirada(s) no balcão incluída(s)` : ""}
             </p>
           </div>
@@ -226,7 +236,9 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
   const asked = sp.semana && /^\d{4}-\d{2}-\d{2}$/.test(sp.semana) && !Number.isNaN(parseDay(sp.semana).getTime()) ? mondayOf(sp.semana) : null;
   const weekStart = asked && asked <= latestWeek ? asked : defaultWeek;
 
-  const report = await loadWeeklyReport(weekStart, units);
+  // Quantities-only viewers (maîtres) get no money values; the database doesn't hand them any.
+  const showValues = viewer.seesValues;
+  const report = await loadWeeklyReport(weekStart, units, showValues);
   const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const us = report.units;
 
@@ -280,6 +292,8 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
         <p className="text-sm text-ink-soft">Sem vendas do XMenu nesta semana.</p>
       ) : (
         <>
+          {showValues ? (
+          <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg border-l-4 border-navy bg-white p-4">
               <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">Faturamento da semana</p>
@@ -382,6 +396,8 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
               das semanas de um mês dá o faturamento do mês no painel. Pessoas = número informado nas mesas.
             </p>
           </section>
+          </>
+          ) : null}
 
           <section className="rounded-lg border border-border-navy bg-white p-5">
             <h2 className="mb-3 font-serif text-lg font-semibold text-navy">Entregas por loja</h2>
@@ -393,11 +409,15 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
                     <th className={TH}>Pedidos</th>
                     <th className={TH}>Anterior</th>
                     <th className={TH}>Var.</th>
-                    <th className={TH}>Valor</th>
-                    <th className={TH}>Anterior</th>
-                    <th className={TH}>Var.</th>
-                    <th className={TH}>Ticket</th>
-                    <th className={TH}>Var.</th>
+                    {showValues ? (
+                      <>
+                        <th className={TH}>Valor</th>
+                        <th className={TH}>Anterior</th>
+                        <th className={TH}>Var.</th>
+                        <th className={TH}>Ticket</th>
+                        <th className={TH}>Var.</th>
+                      </>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -423,15 +443,19 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
                         <td className={TD}>
                           <Variation c={orders} />
                         </td>
-                        <td className={TD}>{brl(amount.cur)}</td>
-                        <td className={TD}>{brl(amount.prev)}</td>
-                        <td className={TD}>
-                          <Variation c={amount} />
-                        </td>
-                        <td className={TD}>{brl(ticket.cur)}</td>
-                        <td className={TD}>
-                          <Variation c={ticket} />
-                        </td>
+                        {showValues ? (
+                          <>
+                            <td className={TD}>{brl(amount.cur)}</td>
+                            <td className={TD}>{brl(amount.prev)}</td>
+                            <td className={TD}>
+                              <Variation c={amount} />
+                            </td>
+                            <td className={TD}>{brl(ticket.cur)}</td>
+                            <td className={TD}>
+                              <Variation c={ticket} />
+                            </td>
+                          </>
+                        ) : null}
                       </tr>
                     );
                   })}
@@ -439,8 +463,8 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
               </table>
             </div>
             <p className="mt-2 text-xs text-ink-soft">
-              Valor pago pelo cliente, com a taxa de entrega, como no relatório 605. Retiradas no balcão entram na origem do
-              pedido.
+              {showValues ? "Valor pago pelo cliente, com a taxa de entrega, como no relatório 605. " : ""}Retiradas no
+              balcão entram na origem do pedido.
             </p>
           </section>
 
@@ -460,12 +484,14 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
           {atypical.length > 0 ? (
             <section className="rounded-lg border border-[#e8d29a] border-l-[6px] border-l-[#b8860b] bg-[#fff8e6] p-4">
               <h2 className="font-semibold text-[#8a6500]">Lançamentos atípicos (pacotes de evento, taxa de rolha)</h2>
+              {showValues ? (
               <p className="mt-1 text-sm text-ink">
                 Somam {brl(atypicalTotal.cur)} na semana atual e {brl(atypicalTotal.prev)} na anterior. Sem eles, o faturamento
                 fica em {brl(total.cur - atypicalTotal.cur)} contra {brl(total.prev - atypicalTotal.prev)} (
                 <Variation c={{ cur: total.cur - atypicalTotal.cur, prev: total.prev - atypicalTotal.prev }} />
                 ).
               </p>
+              ) : null}
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">
@@ -474,7 +500,7 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
                       <th className={TH}>Semana</th>
                       <th className={TH}>Data</th>
                       <th className={TH}>Item</th>
-                      <th className={TH}>Valor</th>
+                      {showValues ? <th className={TH}>Valor</th> : null}
                     </tr>
                   </thead>
                   <tbody>
@@ -486,7 +512,7 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
                           {WEEKDAY_LABELS[(parseDay(a.date).getUTCDay() + 6) % 7]} {shortDate(a.date)}
                         </td>
                         <td className={TD}>{a.product}</td>
-                        <td className={TD}>{brl(a.amount)}</td>
+                        {showValues ? <td className={TD}>{brl(a.amount)}</td> : null}
                       </tr>
                     ))}
                   </tbody>
@@ -504,7 +530,7 @@ export default async function SemanalPage({ searchParams }: { searchParams: Prom
           ) : null}
 
           {us.map((u) => (
-            <UnitSection key={u.unitId} u={u} dates={dates} />
+            <UnitSection key={u.unitId} u={u} dates={dates} showValues={showValues} />
           ))}
 
           <p className="text-center text-xs text-ink-soft">

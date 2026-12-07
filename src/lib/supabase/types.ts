@@ -192,6 +192,7 @@ export type Database = {
           id: string
           is_admin: boolean
           role_label: string
+          sees_values: boolean
           updated_at: string
         }
         Insert: {
@@ -202,6 +203,7 @@ export type Database = {
           id: string
           is_admin?: boolean
           role_label: string
+          sees_values?: boolean
           updated_at?: string
         }
         Update: {
@@ -212,6 +214,7 @@ export type Database = {
           id?: string
           is_admin?: boolean
           role_label?: string
+          sees_values?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -630,6 +633,17 @@ export type Database = {
       app_has_unit_access: { Args: { p_unit_id: string }; Returns: boolean }
       app_is_admin: { Args: never; Returns: boolean }
       app_is_current_month: { Args: { p_ref_month: string }; Returns: boolean }
+      app_daily_delivery_orders: {
+        Args: { p_from: string; p_to: string }
+        Returns: { unit_id: string; sale_date: string; origin: string; is_pickup: boolean; orders: number }[]
+      }
+      app_daily_product_qty: {
+        Args: { p_from: string; p_to: string }
+        Returns: { unit_id: string; sale_date: string; product_name: string; subgroup_name: string; qty: number }[]
+      }
+      app_goal_progress: { Args: { p_month: string }; Returns: { unit_id: string | null; pct: number }[] }
+      app_last_xmenu_day: { Args: never; Returns: string | null }
+      app_sees_values: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

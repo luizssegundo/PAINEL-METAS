@@ -32,9 +32,11 @@ export default async function PainelLayout({ children }: { children: React.React
               <Link href="/painel" className="hover:text-white">
                 Painel
               </Link>
-              <Link href="/painel/dashboard" className="hover:text-white">
-                Dashboard
-              </Link>
+              {viewer.seesValues ? (
+                <Link href="/painel/dashboard" className="hover:text-white">
+                  Dashboard
+                </Link>
+              ) : null}
               <Link href="/painel/lancamentos" className="hover:text-white">
                 Resumo
               </Link>

@@ -6,10 +6,13 @@ export function UnitCards({
   units,
   monthKey,
   selectedUnitId,
+  showValues = true,
 }: {
   units: UnitSummary[];
   monthKey: string;
   selectedUnitId: string | null;
+  /** False for quantities-only viewers: only the % of the goal, no R$. */
+  showValues?: boolean;
 }) {
   return (
     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -44,10 +47,16 @@ export function UnitCards({
                 style={{ width: `${Math.min(100, u.pct)}%` }}
               />
             </div>
-            <div className="mt-2 flex justify-between font-mono text-[11px] text-ink-soft">
-              <span>Realizado: {formatCurrency(u.actual)}</span>
-              <span>Meta: {formatCurrency(u.target)}</span>
-            </div>
+            {showValues ? (
+              <div className="mt-2 flex justify-between font-mono text-[11px] text-ink-soft">
+                <span>Realizado: {formatCurrency(u.actual)}</span>
+                <span>Meta: {formatCurrency(u.target)}</span>
+              </div>
+            ) : (
+              <p className="mt-2 font-mono text-[11px] text-ink-soft">
+                {u.hasGoal ? "da meta de faturamento do mês" : "Sem meta cadastrada"}
+              </p>
+            )}
           </Link>
         );
       })}

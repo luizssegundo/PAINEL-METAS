@@ -12,7 +12,7 @@ export default async function UsuariosPage() {
   const [{ data: profiles }, { data: grants }, { data: units }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, role_label, is_admin, all_units, active")
+      .select("id, full_name, role_label, is_admin, all_units, active, sees_values")
       .order("full_name"),
     supabase.from("profile_units").select("profile_id, unit_id, can_edit"),
     supabase.from("units").select("id, name").order("name"),
@@ -49,6 +49,11 @@ export default async function UsuariosPage() {
                       {p.is_admin ? (
                         <span className="ml-2 rounded-full bg-yellow/35 px-2 py-0.5 text-[10px] font-semibold text-[#6b5400]">
                           ADMIN
+                        </span>
+                      ) : null}
+                      {!p.sees_values && !p.is_admin ? (
+                        <span className="ml-2 rounded-full bg-seafoam/40 px-2 py-0.5 text-[10px] font-semibold text-navy">
+                          SÓ QUANTIDADES
                         </span>
                       ) : null}
                       {!p.active ? (
@@ -89,6 +94,10 @@ export default async function UsuariosPage() {
                       <label className="flex items-center gap-1.5">
                         <input type="checkbox" name="allUnits" defaultChecked={p.all_units} /> Acesso a
                         todas as unidades
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        <input type="checkbox" name="quantitiesOnly" defaultChecked={!p.sees_values && !p.is_admin} /> Só
+                        quantidades (maître): sem valores em R$ e sem edição
                       </label>
                       <label className="flex items-center gap-1.5">
                         <input type="checkbox" name="active" defaultChecked={p.active} /> Ativo
@@ -194,6 +203,9 @@ export default async function UsuariosPage() {
             </label>
             <label className="flex items-center gap-1.5">
               <input type="checkbox" name="allUnits" /> Acesso a todas as unidades
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" name="quantitiesOnly" /> Só quantidades (maître): sem valores em R$ e sem edição
             </label>
           </div>
           <div>

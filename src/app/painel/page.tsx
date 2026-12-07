@@ -28,12 +28,13 @@ export default async function PainelPage({
     );
   }
 
-  const data = await loadDashboardData(monthKey, viewer.units);
+  const data = await loadDashboardData(monthKey, viewer.units, viewer.seesValues);
+  const showValues = viewer.seesValues;
 
   const totalActual = data.unitSummaries.reduce((sum, u) => sum + u.actual, 0);
   const totalTarget = data.unitSummaries.reduce((sum, u) => sum + u.target, 0);
-  const totalPct = pctOf(totalActual, totalTarget);
-  const unitsOnTarget = data.unitSummaries.filter((u) => u.target > 0 && u.pct >= 100).length;
+  const totalPct = showValues ? pctOf(totalActual, totalTarget) : (data.groupPct ?? 0);
+  const unitsOnTarget = data.unitSummaries.filter((u) => u.hasGoal && u.pct >= 100).length;
 
   return (
     <div className="space-y-10">
@@ -45,8 +46,10 @@ export default async function PainelPage({
           Acompanhamento por unidade, vendedor e campanha — {formatMonthLabel(monthKey)}
         </p>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 rounded-lg border border-border-navy bg-white p-6 sm:grid-cols-3">
-          <div>
+        <div
+          className={`mt-6 grid grid-cols-1 gap-6 rounded-lg border border-border-navy bg-white p-6 ${showValues ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
+        >
+          <div className={showValues ? "" : "hidden"}>
             <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">
               Faturamento realizado
             </p>
@@ -55,7 +58,7 @@ export default async function PainelPage({
             </p>
             <p className="text-xs text-ink-soft">Meta: {formatCurrency(totalTarget)}</p>
           </div>
-          <div className="sm:border-l sm:border-border-navy sm:pl-6">
+          <div className={showValues ? "sm:border-l sm:border-border-navy sm:pl-6" : ""}>
             <p className="font-mono text-[10.5px] uppercase tracking-wide text-ink-soft">
               % da meta
             </p>
@@ -92,7 +95,12 @@ export default async function PainelPage({
             </Link>
           ) : null}
         </div>
-        <UnitCards units={data.unitSummaries} monthKey={monthKey} selectedUnitId={selectedUnitId} />
+        <UnitCards
+          units={data.unitSummaries}
+          monthKey={monthKey}
+          selectedUnitId={selectedUnitId}
+          showValues={showValues}
+        />
       </section>
 
       <RankingSection

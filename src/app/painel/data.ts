@@ -12,6 +12,7 @@ export type UnitSummary = {
   target: number;
   actual: number;
   pct: number;
+  hasGoal: boolean;
 };
 
 export type SellerRow = { id: string; name: string; unitId: string; unitName: string };
@@ -31,11 +32,14 @@ export type DashboardData = {
   categorySales: Map<string, Map<string, number>>;
   campaignItems: CampaignItemRow[];
   campaignSales: Map<string, Map<string, number>>;
+  /** % of the goal for all the viewer's units together, when it came from the database (quantities-only viewers). */
+  groupPct: number | null;
 };
 
 export async function loadDashboardData(
   monthKey: string,
   units: ViewerUnit[],
+  seesValues = true,
 ): Promise<DashboardData> {
   const supabase = await createClient();
   const unitIds = units.map((u) => u.id);
@@ -69,6 +73,19 @@ export async function loadDashboardData(
   const targetByUnit = new Map((targets ?? []).map((t) => [t.unit_id, Number(t.target_amount)]));
   const actualByUnit = new Map((actuals ?? []).map((a) => [a.unit_id, Number(a.actual_amount)]));
 
+  // Quantities-only viewers can't read the money tables (RLS returns nothing); the database hands
+  // them just the % of the goal.
+  let pctByUnit: Map<string, number> | null = null;
+  let groupPct: number | null = null;
+  if (!seesValues) {
+    const { data: progress } = await supabase.rpc("app_goal_progress", { p_month: monthKey });
+    pctByUnit = new Map();
+    for (const row of progress ?? []) {
+      if (row.unit_id) pctByUnit.set(row.unit_id, Number(row.pct));
+      else groupPct = Number(row.pct);
+    }
+  }
+
   const unitSummaries: UnitSummary[] = units.map((u) => {
     const target = targetByUnit.get(u.id) ?? 0;
     const actual = actualByUnit.get(u.id) ?? 0;
@@ -79,7 +96,8 @@ export async function loadDashboardData(
       canEdit: u.canEdit,
       target,
       actual,
-      pct: pctOf(actual, target),
+      pct: pctByUnit ? (pctByUnit.get(u.id) ?? 0) : pctOf(actual, target),
+      hasGoal: pctByUnit ? pctByUnit.has(u.id) : target > 0,
     };
   });
 
@@ -151,5 +169,6 @@ export async function loadDashboardData(
     categorySales,
     campaignItems,
     campaignSales,
+    groupPct,
   };
 }

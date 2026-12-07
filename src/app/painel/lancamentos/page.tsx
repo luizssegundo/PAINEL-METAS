@@ -86,7 +86,7 @@ export default async function LancamentosPage({
       <div>
         <p className="mb-2 text-xs font-medium text-ink-soft">
           Estes valores são preenchidos pela importação do relatório do ERP.
-          {unit.canEdit ? (
+          {unit.canEdit && viewer.seesValues ? (
             <>
               {" "}
               <Link href={`/painel/administracao/importar?mes=${monthKey}&unidade=${unit.id}`} className="underline">
@@ -111,13 +111,15 @@ export default async function LancamentosPage({
         </div>
       </div>
 
-      <section className="rounded-lg border border-border-navy bg-white p-5">
-        <h2 className="font-serif text-lg font-semibold text-navy">Faturamento realizado</h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Valor atual: <span className="font-mono">{formatCurrency(Number(actual?.actual_amount ?? 0))}</span>
-        </p>
-        <p className="mt-1 text-xs text-ink-soft">Inclui os 10% de taxa de serviço.</p>
-      </section>
+      {viewer.seesValues ? (
+        <section className="rounded-lg border border-border-navy bg-white p-5">
+          <h2 className="font-serif text-lg font-semibold text-navy">Faturamento realizado</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Valor atual: <span className="font-mono">{formatCurrency(Number(actual?.actual_amount ?? 0))}</span>
+          </p>
+          <p className="mt-1 text-xs text-ink-soft">Inclui os 10% de taxa de serviço.</p>
+        </section>
+      ) : null}
 
       <section className="rounded-lg border border-border-navy bg-white p-5">
         <h2 className="font-serif text-lg font-semibold text-navy">Itens vendidos por categoria</h2>

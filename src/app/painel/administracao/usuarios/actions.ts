@@ -12,7 +12,9 @@ export async function createUser(formData: FormData) {
   const roleLabel = String(formData.get("roleLabel") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const isAdmin = formData.get("isAdmin") === "on";
+  // Quantities-only (maître): no R$ anywhere, enforced by the database; never admin, never edits.
+  const quantitiesOnly = formData.get("quantitiesOnly") === "on";
+  const isAdmin = !quantitiesOnly && formData.get("isAdmin") === "on";
   const allUnits = formData.get("allUnits") === "on";
   const unitIds = formData.getAll("units").map(String);
   const editUnitIds = new Set(formData.getAll("editUnits").map(String));
@@ -39,6 +41,7 @@ export async function createUser(formData: FormData) {
     role_label: roleLabel,
     is_admin: isAdmin,
     all_units: allUnits,
+    sees_values: !quantitiesOnly,
   });
   if (profileError) {
     console.error("createUser: falha ao criar perfil", profileError);
@@ -50,7 +53,7 @@ export async function createUser(formData: FormData) {
       unitIds.map((unitId) => ({
         profile_id: newUserId,
         unit_id: unitId,
-        can_edit: editUnitIds.has(unitId),
+        can_edit: !quantitiesOnly && editUnitIds.has(unitId),
       })),
     );
   }
@@ -63,7 +66,7 @@ export async function createUser(formData: FormData) {
     entity_id: newUserId,
     field_name: "Novo usuário",
     old_value: null,
-    new_value: `${fullName} (${roleLabel})`,
+    new_value: `${fullName} (${roleLabel})${quantitiesOnly ? " [só quantidades]" : ""}`,
   });
 
   revalidatePath("/painel/administracao/usuarios");
@@ -76,7 +79,9 @@ export async function updateUserPermissions(formData: FormData) {
   const userId = String(formData.get("userId") ?? "");
   const fullName = String(formData.get("fullName") ?? "").trim();
   const roleLabel = String(formData.get("roleLabel") ?? "").trim();
-  const isAdmin = formData.get("isAdmin") === "on";
+  // Quantities-only (maître): no R$ anywhere, enforced by the database; never admin, never edits.
+  const quantitiesOnly = formData.get("quantitiesOnly") === "on";
+  const isAdmin = !quantitiesOnly && formData.get("isAdmin") === "on";
   const allUnits = formData.get("allUnits") === "on";
   const active = formData.get("active") === "on";
   const unitIds = formData.getAll("units").map(String);
@@ -87,13 +92,20 @@ export async function updateUserPermissions(formData: FormData) {
 
   const { data: before } = await admin
     .from("profiles")
-    .select("full_name, role_label, is_admin, active")
+    .select("full_name, role_label, is_admin, active, sees_values")
     .eq("id", userId)
     .maybeSingle();
 
   await admin
     .from("profiles")
-    .update({ full_name: fullName, role_label: roleLabel, is_admin: isAdmin, all_units: allUnits, active })
+    .update({
+      full_name: fullName,
+      role_label: roleLabel,
+      is_admin: isAdmin,
+      all_units: allUnits,
+      active,
+      sees_values: !quantitiesOnly,
+    })
     .eq("id", userId);
 
   await admin.from("profile_units").delete().eq("profile_id", userId);
@@ -102,7 +114,7 @@ export async function updateUserPermissions(formData: FormData) {
       unitIds.map((unitId) => ({
         profile_id: userId,
         unit_id: unitId,
-        can_edit: editUnitIds.has(unitId),
+        can_edit: !quantitiesOnly && editUnitIds.has(unitId),
       })),
     );
   }
@@ -115,8 +127,8 @@ export async function updateUserPermissions(formData: FormData) {
       entity_type: "user",
       entity_id: userId,
       field_name: `Usuário: ${fullName}`,
-      old_value: `${before.role_label}${before.is_admin ? " [admin]" : ""}${!before.active ? " [inativo]" : ""}`,
-      new_value: `${roleLabel}${isAdmin ? " [admin]" : ""}${!active ? " [inativo]" : ""}`,
+      old_value: `${before.role_label}${before.is_admin ? " [admin]" : ""}${!before.sees_values ? " [só quantidades]" : ""}${!before.active ? " [inativo]" : ""}`,
+      new_value: `${roleLabel}${isAdmin ? " [admin]" : ""}${quantitiesOnly ? " [só quantidades]" : ""}${!active ? " [inativo]" : ""}`,
     });
   }
 
