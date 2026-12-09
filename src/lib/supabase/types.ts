@@ -644,6 +644,7 @@ export type Database = {
       app_goal_progress: { Args: { p_month: string }; Returns: { unit_id: string | null; pct: number }[] }
       app_last_xmenu_day: { Args: never; Returns: string | null }
       app_sees_values: { Args: never; Returns: boolean }
+      app_users_with_history: { Args: never; Returns: string[] }
     }
     Enums: {
       [_ in never]: never

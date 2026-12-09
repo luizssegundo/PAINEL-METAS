@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireViewer } from "@/lib/viewer";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export async function createUser(formData: FormData) {
   const viewer = await requireViewer();
@@ -131,6 +132,50 @@ export async function updateUserPermissions(formData: FormData) {
       new_value: `${roleLabel}${isAdmin ? " [admin]" : ""}${quantitiesOnly ? " [só quantidades]" : ""}${!active ? " [inativo]" : ""}`,
     });
   }
+
+  revalidatePath("/painel/administracao/usuarios");
+}
+
+/**
+ * Deletes a user who never left a trace (e.g. one created with the wrong e-mail). Users with
+ * history (audit log, goals, sales) are only deactivated, so the history keeps its authors.
+ */
+export async function deleteUser(formData: FormData) {
+  const viewer = await requireViewer();
+  if (!viewer.isAdmin) return;
+
+  const userId = String(formData.get("userId") ?? "");
+  if (!userId || userId === viewer.userId) return;
+
+  // Asked as the signed-in admin: the function answers only to admins.
+  const supabase = await createClient();
+  const { data: withHistory, error: historyError } = await supabase.rpc("app_users_with_history");
+  if (historyError || (withHistory ?? []).includes(userId)) return;
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("full_name, role_label")
+    .eq("id", userId)
+    .maybeSingle();
+
+  // Removing the login also removes the profile and its units (cascade).
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) {
+    console.error("deleteUser: falha ao excluir usuário no Supabase Auth", error);
+    return;
+  }
+
+  await admin.from("audit_log").insert({
+    actor_id: viewer.userId,
+    unit_id: null,
+    ref_month: null,
+    entity_type: "user",
+    entity_id: userId,
+    field_name: "Usuário excluído",
+    old_value: profile ? `${profile.full_name} (${profile.role_label})` : null,
+    new_value: null,
+  });
 
   revalidatePath("/painel/administracao/usuarios");
 }

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireViewer } from "@/lib/viewer";
 import { createClient } from "@/lib/supabase/server";
-import { createUser, updateUserPermissions } from "./actions";
+import { createUser, deleteUser, updateUserPermissions } from "./actions";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 
 export default async function UsuariosPage() {
@@ -17,6 +17,9 @@ export default async function UsuariosPage() {
     supabase.from("profile_units").select("profile_id, unit_id, can_edit"),
     supabase.from("units").select("id, name").order("name"),
   ]);
+  // Users with history can only be deactivated, never deleted.
+  const { data: historyIds } = await supabase.rpc("app_users_with_history");
+  const withHistory = new Set(historyIds ?? []);
 
   const grantsByProfile = new Map<string, { unit_id: string; can_edit: boolean }[]>();
   for (const g of grants ?? []) {
@@ -146,6 +149,23 @@ export default async function UsuariosPage() {
                       Salvar
                     </ConfirmSubmitButton>
                   </form>
+                  {p.id === viewer.userId ? null : withHistory.has(p.id) ? (
+                    <p className="mt-3 border-t border-border-navy-soft pt-3 text-[11px] text-ink-soft">
+                      Este usuário já tem histórico no painel e não pode ser excluído. Para tirar o acesso,
+                      desmarque &quot;Ativo&quot; e salve.
+                    </p>
+                  ) : (
+                    <form action={deleteUser} className="mt-3 border-t border-border-navy-soft pt-3">
+                      <input type="hidden" name="userId" value={p.id} />
+                      <ConfirmSubmitButton
+                        confirmMessage={`Excluir o usuário ${p.full_name}? O login dele deixa de existir e isso não pode ser desfeito.`}
+                        successMessage="Usuário excluído."
+                        className="rounded-md border border-terracotta px-3 py-1.5 text-xs font-semibold text-terracotta"
+                      >
+                        Excluir usuário
+                      </ConfirmSubmitButton>
+                    </form>
+                  )}
                 </div>
               </details>
             );
